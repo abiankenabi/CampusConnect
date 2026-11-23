@@ -1,13 +1,10 @@
 import { getData, saveData, removeData } from './db';
 
-// 1. HARDCODE THE ADMIN HERE
+
 const ADMIN_EMAIL = "admin@ulab.edu.bd";
 const ADMIN_PASSWORD = "admin123";
 
-// --- AUTHENTICATION ---
-
 export const loginUser = async (email, password) => {
-  // Check if it's the Admin
   if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
     const adminUser = {
       id: "admin-001",
@@ -19,7 +16,6 @@ export const loginUser = async (email, password) => {
     return adminUser;
   }
 
-  // Otherwise, check normal users
   const users = getData('cc_users') || [];
   const user = users.find(u => u.email === email && u.password === password);
   
@@ -54,10 +50,17 @@ export const getCurrentUser = () => {
   return getData('cc_currentUser');
 };
 
-// --- ITEMS ---
+export const getAllUsers = async () => {
+  return getData('cc_users') || [];
+};
+
+
+// Borrowing
 
 export const getItems = async () => {
-  return getData('cc_items') || [];
+  // Only return items that have been approved by the admin
+  const items = getData('cc_items') || [];
+  return items.filter(i => i.status === 'available'); 
 };
 
 export const addItem = async (itemData) => {
@@ -65,7 +68,7 @@ export const addItem = async (itemData) => {
   const newItem = { 
     ...itemData, 
     id: Date.now().toString(), 
-    status: 'available',
+    status: 'pending', // Items start as pending!
     createdAt: new Date().toISOString()
   };
   
@@ -74,19 +77,19 @@ export const addItem = async (itemData) => {
   return newItem;
 };
 
-export const updateItemStatus = async (itemId, newStatus) => {
+export const deleteItem = async (itemId) => {
   const items = getData('cc_items') || [];
-  const itemIndex = items.findIndex(i => i.id === itemId);
-  
-  if (itemIndex > -1) {
-    items[itemIndex].status = newStatus;
-    saveData('cc_items', items);
-    return items[itemIndex];
-  }
-  throw new Error("Item not found");
+  const updatedItems = items.filter(item => item.id !== itemId);
+  saveData('cc_items', updatedItems);
+
+  const requests = getData('cc_requests') || [];
+  const updatedRequests = requests.filter(req => req.itemId !== itemId);
+  saveData('cc_requests', updatedRequests);
+
+  return updatedItems;
 };
 
-// --- REQUESTS ---
+//  BORROW REQUESTS
 
 export const getRequests = async () => {
   return getData('cc_requests') || [];
@@ -116,4 +119,131 @@ export const updateRequestStatus = async (requestId, newStatus) => {
     return requests[reqIndex];
   }
   throw new Error("Request not found");
+};
+
+// Q&A FUNCTIONS
+
+export const getMarketItems = async () => {
+  const market = getData('cc_market') || [];
+  return market.filter(m => m.status === 'available'); 
+};
+
+export const addMarketItem = async (itemData) => {
+  const market = getData('cc_market') || [];
+  const newItem = { ...itemData, id: Date.now().toString(), status: 'pending' }; 
+  market.unshift(newItem);
+  saveData('cc_market', market);
+  return newItem;
+};
+
+export const getQuestions = async () => {
+  const questions = getData('cc_questions') || [];
+  return questions.filter(q => q.status === 'published'); 
+};
+
+export const addQuestion = async (questionData) => {
+  const questions = getData('cc_questions') || [];
+  const newQuestion = { ...questionData, id: Date.now().toString(), status: 'pending' }; 
+  questions.unshift(newQuestion);
+  saveData('cc_questions', questions);
+  return newQuestion;
+};
+
+// Contacting Seller
+export const createMarketRequest = async (requestData) => {
+  const requests = getData('cc_market_requests') || [];
+  const newRequest = {
+    ...requestData,
+    id: Date.now().toString(),
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+  
+  requests.push(newRequest);
+  saveData('cc_market_requests', requests);
+  return newRequest;
+};
+
+export const getMarketRequests = async () => {
+  return getData('cc_market_requests') || [];
+};
+
+
+// ADMIN FUNCTIONS
+
+export const getAdminData = async () => {
+  const items = getData('cc_items') || [];
+  const market = getData('cc_market') || [];
+  const questions = getData('cc_questions') || [];
+
+  const pendingItems = items.filter(i => i.status === 'pending');
+  const pendingMarket = market.filter(m => m.status === 'pending');
+  const pendingQuestions = questions.filter(q => q.status === 'pending');
+
+  return { pendingItems, pendingMarket, pendingQuestions };
+};
+
+export const approvePost = async (type, id) => {
+  if (type === 'borrow') {
+    const items = getData('cc_items') || [];
+    const item = items.find(i => i.id === id);
+    if (item) item.status = 'available';
+    saveData('cc_items', items);
+  } 
+  else if (type === 'market') {
+    const market = getData('cc_market') || [];
+    const item = market.find(m => m.id === id);
+    if (item) item.status = 'available';
+    saveData('cc_market', market);
+  } 
+  else if (type === 'qa') {
+    const questions = getData('cc_questions') || [];
+    const q = questions.find(q => q.id === id);
+    if (q) q.status = 'published';
+    saveData('cc_questions', questions);
+  }
+};
+
+export const rejectPost = async (type, id) => {
+  if (type === 'borrow') {
+    const items = getData('cc_items') || [];
+    saveData('cc_items', items.filter(i => i.id !== id));
+  } 
+  else if (type === 'market') {
+    const market = getData('cc_market') || [];
+    saveData('cc_market', market.filter(m => m.id !== id));
+  } 
+  else if (type === 'qa') {
+    const questions = getData('cc_questions') || [];
+    saveData('cc_questions', questions.filter(q => q.id !== id));
+  }
+};
+
+export const addCommentToQuestion = async (questionId, commentData) => {
+  const questions = getData('cc_questions') || [];
+  const qIndex = questions.findIndex(q => q.id === questionId);
+
+  if (qIndex > -1) {
+    if (!questions[qIndex].comments) {
+      questions[qIndex].comments = [];
+    }
+    questions[qIndex].comments.push({
+      id: Date.now().toString(),
+      text: commentData.text,
+      authorName: commentData.authorName,
+      createdAt: new Date().toISOString()
+    });
+    saveData('cc_questions', questions);
+  }
+};
+
+export const deleteComment = async (questionId, commentId) => {
+  const questions = getData('cc_questions') || [];
+  const qIndex = questions.findIndex(q => q.id === questionId);
+
+  if (qIndex > -1) {
+    const comments = questions[qIndex].comments || [];
+    questions[qIndex].comments = comments.filter(c => c.id !== commentId);
+    saveData('cc_questions', questions);
+  }
 };

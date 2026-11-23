@@ -28,7 +28,6 @@ export default function LoginRegister() {
     setMessage("");
     setMessageType("");
   }
-
   async function handleLogin(e) {
     e.preventDefault();
     setMessage("Logging in...");
@@ -38,28 +37,25 @@ export default function LoginRegister() {
       const user = await loginUser(loginData.email, loginData.password);
       
       setMessageType("success");
-      
+    
       if (user.role === "admin") {
-        setMessage("Welcome Admin!");
+        setMessage("Welcome Admin! Redirecting to dashboard...");
       } else {
         setMessage(`Welcome back, ${user.name}!`);
       }
-
-      // TODO: Once you build the Home/Dashboard page, uncomment this to redirect:
-      // setTimeout(() => navigate("/home"), 1000);
+      
+      setTimeout(() => navigate("/home"), 1000);
       
     } catch (error) {
       setMessage(error.message);
       setMessageType("error");
     }
   }
-
   async function handleRegister(e) {
     e.preventDefault();
     setMessage("");
     setMessageType("");
 
-    // 1. Frontend Validation
     if (!registerData.email.toLowerCase().endsWith("@ulab.edu.bd")) {
       setMessage("Please use your university email (@ulab.edu.bd).");
       setMessageType("error");
@@ -78,17 +74,14 @@ export default function LoginRegister() {
       return;
     }
 
-    // 2. Send data to the fake backend (api.js)
     try {
       await registerUser(registerData);
       setMessage("Registration successful! You can now log in.");
       setMessageType("success");
       
-      // Switch to login form and pre-fill the email
       setLoginData({ ...loginData, email: registerData.email });
       setIsLogin(true);
-      
-      // Clear the register form
+  
       setRegisterData({
         name: "",
         studentId: "",

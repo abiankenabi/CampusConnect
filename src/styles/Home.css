@@ -1,0 +1,206 @@
+.home-layout {
+  min-height: 100vh;
+  background-color: #f6f8fb;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+}
+
+.navbar {
+  background-color: #0b4f9c;
+  color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 4px solid #f6c21a;
+}
+.navbar h1 {
+     margin: 0; 
+     font-size: 1.5rem; 
+    }
+.nav-user {
+     display: flex;
+      align-items: center; 
+      gap: 15px; 
+    }
+.admin-tag {
+     background: #f6c21a; 
+     color: #17212b; 
+     padding: 2px 8px; 
+     border-radius: 4px; 
+     font-size: 0.8rem; 
+     font-weight: bold; }
+.logout-btn { 
+    background: transparent; 
+    border: 1px solid white; 
+    color: white;
+     padding: 5px 10px; 
+    border-radius: 4px; 
+    cursor: pointer; }
+
+/* Tabs */
+.home-content {
+     max-width: 1000px; 
+     margin: 0 auto;
+    padding: 20px; }
+.home-tabs { 
+    display: flex; 
+    gap: 10px; 
+    margin-bottom: 20px; 
+    border-bottom: 2px solid #d5dde6; 
+    padding-bottom: 10px;}
+.home-tabs button {
+  background: none; 
+  border: none; 
+  padding: 8px 16px; 
+  font-size: 1rem; 
+  cursor: pointer; 
+  color: #5d6b7a; 
+  border-radius: 4px;
+}
+.home-tabs button.active { 
+    background: #0b4f9c; 
+    color: white; 
+    font-weight: bold; }
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 700px; 
+  margin: 0 auto;   
+}
+.feed-card { 
+    background: white; 
+    border-radius: 8px; 
+    padding: 20px; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+    display: flex; 
+    flex-direction: column; 
+    border-left: 5px solid #1f7a4d; }
+.feed-card h3 {
+    margin: 10px 0; 
+    font-size: 1.2rem; }
+.feed-card p { 
+    margin: 5px 0; 
+    color: #444; }
+.meta { 
+    font-size: 0.85rem; 
+    color: #777 !important; 
+    margin-bottom: 15px !important; }
+.price { 
+    font-size: 1.5rem; 
+    font-weight: bold; 
+    color: #0b4f9c; }
+
+.badge { 
+    font-size: 0.75rem; 
+    background: #e3eefb; 
+    color: #0b4f9c; 
+    padding: 3px 8px; 
+    border-radius: 12px; 
+    align-self: flex-start; 
+    font-weight: bold; }
+.market-badge { 
+    background: #e8f5e9; 
+    color: #1f7a4d; 
+    border-left-color: #1f7a4d; }
+.qa-badge { 
+    background: #fff3e0; 
+    color: #e65100; }
+
+
+.action-btn { 
+    margin-top: auto; 
+    background: #0b4f9c; 
+    color: white; 
+    border: none; 
+    padding: 10px; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    transition: background 0.2s; }
+.action-btn:hover { 
+    background: #093f7d; }
+.loading-screen { 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh; 
+    font-size: 1.2rem; 
+    color: #5d6b7a; }
+    /* Create Post Box */
+.create-post-box {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.create-post-box h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+.post-type-selector {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.post-type-selector label {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.create-form input, .create-form select {
+  padding: 10px;
+  border: 1px solid #d5dde6;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6); 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  max-width: 450px;
+  width: 90%;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  color: #0b4f9c;
+  font-size: 1.4rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
