@@ -6,10 +6,11 @@ import {
   getRequests, createRequest, logoutUser, getCurrentUser, 
   getAdminData, approvePost, rejectPost, getAllUsers,
   createMarketRequest, getMarketRequests, addCommentToQuestion,
-  deleteComment // <-- Imported deleteComment
+  deleteComment
 } from "../services/api";
 import "../styles/Home.css";
 
+// CARD COMPONENTS
 
 function ItemCard({ item, onLendClick, currentUser, offers, onDelete }) {
   const isOwner = item.owner === currentUser?.id;
@@ -84,7 +85,6 @@ function QnACard({ question, currentUser, onAddComment, onDeleteComment }) {
             <div key={c.id} style={{ background: '#f6f8fb', padding: '8px', borderRadius: '4px', marginBottom: '5px', fontSize: '0.9rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span><strong>{c.authorName}:</strong> {c.text}</span>
               
-              {/* DELETE COMMENT BUTTON (Only visible to the author) */}
               {c.authorName === currentUser?.name && (
                 <button 
                   onClick={() => onDeleteComment(question.id, c.id)}
@@ -111,6 +111,8 @@ function QnACard({ question, currentUser, onAddComment, onDeleteComment }) {
     </div>
   );
 }
+
+// MAIN COMPONENT
 
 export default function Home() {
   const navigate = useNavigate();
@@ -222,9 +224,14 @@ export default function Home() {
     if (!selectedItemToLend) return;
     try {
       await createRequest({
-        itemId: selectedItemToLend.id, itemTitle: selectedItemToLend.title,
-        ownerId: selectedItemToLend.owner, ownerName: selectedItemToLend.ownerName, ownerEmail: selectedItemToLend.ownerEmail,
-        borrowerId: user.id, borrowerName: user.name, borrowerEmail: user.email
+        itemId: selectedItemToLend.id, 
+        itemTitle: selectedItemToLend.title,
+        ownerId: selectedItemToLend.owner, 
+        ownerName: selectedItemToLend.ownerName, 
+        ownerEmail: selectedItemToLend.ownerEmail, // <-- PASSING REQUESTER EMAIL
+        borrowerId: user.id, 
+        borrowerName: user.name, 
+        borrowerEmail: user.email
       });
       setSelectedItemToLend(null); 
       setTimeout(() => { loadAllData(user); setActiveTab("offers"); }, 100);
@@ -421,7 +428,7 @@ export default function Home() {
                       <div style={{ background: '#f6f8fb', padding: '10px', borderRadius: '4px', marginTop: '10px' }}>
                         <p style={{ margin: 0, fontSize: '0.9rem' }}><strong>Requester Info:</strong></p>
                         <p style={{ margin: 0, fontSize: '0.9rem' }}>👤 {req.ownerName}</p>
-                        <p style={{ margin: 0, fontSize: '0.9rem' }}>📧 {req.ownerEmail}</p>
+                        <p style={{ margin: 0, fontSize: '0.9rem' }}>📧 {req.ownerEmail || req.borrowerEmail || "No email provided"}</p>
                       </div>
                     </div>
                   ))
