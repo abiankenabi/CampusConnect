@@ -21,7 +21,7 @@ export default function LoginRegister() {
     department: "CSE",
     password: "",
     terms: false,
-  });
+  }); 
 
   function switchForm(login) {
     setIsLogin(login);

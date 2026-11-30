@@ -11,7 +11,6 @@ import {
 import "../styles/Home.css";
 
 // CARD COMPONENTS
-
 function ItemCard({ item, onLendClick, currentUser, offers, onDelete }) {
   const isOwner = item.owner === currentUser?.id;
   const hasAlreadyOffered = offers.some(offer => offer.itemId === item.id && offer.borrowerId === currentUser?.id);
@@ -62,8 +61,9 @@ function MarketCard({ post, currentUser, onContactClick, marketOffers, onDelete 
   );
 }
 
-function QnACard({ question, currentUser, onAddComment, onDeleteComment }) {
+function QnACard({ question, currentUser, onAddComment, onDeleteComment, onDeletePost }) {
   const [commentText, setCommentText] = useState("");
+  const isOwner = question.author === currentUser?.id;
 
   const handleCommentSubmit = (e) => {
     e.preventDefault();
@@ -74,10 +74,19 @@ function QnACard({ question, currentUser, onAddComment, onDeleteComment }) {
 
   return (
     <div className="feed-card">
-      <span className="badge qa-badge">Q&A Question</span>
+      <span className="badge qa-badge">Q&A</span>
       <h3>{question.text}</h3>
       <p className="meta">Asked by: {question.authorName}</p>
       
+      {isOwner && (
+        <button 
+          onClick={() => onDeletePost(question.id)}
+          style={{ background: '#b3261e', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', marginTop: '10px', fontSize: '0.8rem', width: 'fit-content' }}
+        >
+          Delete Question
+        </button>
+      )}
+
       {question.comments && question.comments.length > 0 && (
         <div style={{ marginTop: '15px', borderTop: '1px solid #eee', paddingTop: '10px' }}>
           <h4 style={{ margin: '0 0 10px 0', fontSize: '0.9rem', color: '#555' }}>Answers ({question.comments.length})</h4>
@@ -145,6 +154,7 @@ export default function Home() {
   // Modal State
   const [selectedItemToLend, setSelectedItemToLend] = useState(null);
   const [selectedMarketToContact, setSelectedMarketToContact] = useState(null); 
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   useEffect(() => {
     const currentUser = getCurrentUser();
@@ -213,7 +223,7 @@ export default function Home() {
       setActiveTab("all"); 
       
       if (user.role !== "admin") {
-        alert("Post created! It will appear on the feed once the Admin approves it.");
+        setShowSuccessModal(true); 
       }
     } catch (err) {
       alert("Failed to create post");
@@ -228,7 +238,7 @@ export default function Home() {
         itemTitle: selectedItemToLend.title,
         ownerId: selectedItemToLend.owner, 
         ownerName: selectedItemToLend.ownerName, 
-        ownerEmail: selectedItemToLend.ownerEmail, // <-- PASSING REQUESTER EMAIL
+        ownerEmail: selectedItemToLend.ownerEmail, 
         borrowerId: user.id, 
         borrowerName: user.name, 
         borrowerEmail: user.email
@@ -275,6 +285,9 @@ export default function Home() {
     }
   };
 
+  // Calculate total pending items for the admin badge
+  const totalPending = pendingBorrows.length + pendingMarkets.length + pendingQuestions.length;
+
   if (loading) return <div className="loading-screen">Loading Campus Connect...</div>;
 
   return (
@@ -301,7 +314,18 @@ export default function Home() {
           
           {user?.role === "admin" && (
             <>
-              <button className={activeTab === "pending" ? "active" : ""} onClick={() => setActiveTab("pending")}>Pending Approvals</button>
+              <button 
+                className={activeTab === "pending" ? "active" : ""} 
+                onClick={() => setActiveTab("pending")}
+                style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}
+              >
+                Pending Approvals
+                {totalPending > 0 && (
+                  <span className="notification-badge">
+                    {totalPending}
+                  </span>
+                )}
+              </button>
               <button className={activeTab === "users" ? "active" : ""} onClick={() => setActiveTab("users")}>Registered Users</button>
             </>
           )}
@@ -314,7 +338,7 @@ export default function Home() {
             <div className="post-type-selector">
               <label><input type="radio" value="borrow" checked={postType === "borrow"} onChange={() => {setPostType("borrow"); setFormData({});}} /> Ask to Borrow</label>
               <label><input type="radio" value="market" checked={postType === "market"} onChange={() => {setPostType("market"); setFormData({});}} /> Buy & Sell</label>
-              <label><input type="radio" value="qa" checked={postType === "qa"} onChange={() => {setPostType("qa"); setFormData({});}} /> Q&A Question</label>
+              <label><input type="radio" value="qa" checked={postType === "qa"} onChange={() => {setPostType("qa"); setFormData({});}} /> Q&A</label>
             </div>
             <form onSubmit={handleCreatePost} className="create-form">
               {postType === "borrow" && (
@@ -359,7 +383,7 @@ export default function Home() {
               <div className="grid">
                 {items.map(item => <ItemCard key={item.id} item={item} onLendClick={setSelectedItemToLend} currentUser={user} offers={incomingOffers} onDelete={handleDelete} />)}
                 {market.map(post => <MarketCard key={post.id} post={post} currentUser={user} onContactClick={setSelectedMarketToContact} marketOffers={myMarketOffers} onDelete={handleDelete} />)}
-                {questions.map(q => <QnACard key={q.id} question={q} currentUser={user} onAddComment={handleAddComment} onDeleteComment={handleDeleteComment} />)}
+                {questions.map(q => <QnACard key={q.id} question={q} currentUser={user} onAddComment={handleAddComment} onDeleteComment={handleDeleteComment} onDeletePost={handleDelete} />)}
               </div>
             </>
           )}
@@ -386,7 +410,7 @@ export default function Home() {
             <>
               <h2>Academic Questions</h2>
               <div className="grid">
-                {questions.map(q => <QnACard key={q.id} question={q} currentUser={user} onAddComment={handleAddComment} onDeleteComment={handleDeleteComment} />)}
+                {questions.map(q => <QnACard key={q.id} question={q} currentUser={user} onAddComment={handleAddComment} onDeleteComment={handleDeleteComment} onDeletePost={handleDelete} />)}
               </div>
             </>
           )}
@@ -513,7 +537,7 @@ export default function Home() {
                 )}
               </div>
 
-              <h3 style={{ marginTop: '30px' }}>Q&A Questions</h3>
+              <h3 style={{ marginTop: '30px' }}>Q&A</h3>
               <div className="grid">
                 {pendingQuestions.length === 0 ? <p>No pending questions.</p> : (
                   pendingQuestions.map(q => (
@@ -578,6 +602,26 @@ export default function Home() {
               <button className="action-btn" onClick={confirmContactSeller} style={{ flex: 1 }}>Send Contact Info</button>
               <button className="action-btn" style={{ backgroundColor: '#b3261e', flex: 1 }} onClick={() => setSelectedMarketToContact(null)}>Cancel</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* SUCCESS MODAL */}
+      {showSuccessModal && (
+        <div className="modal-backdrop" onClick={() => setShowSuccessModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ textAlign: 'center' }}>
+            <h3 style={{ color: '#0b4f9c', marginTop: 0 }}>Post Submitted!</h3>
+            <p>Your post has been created successfully.</p>
+            <p className="meta" style={{ marginBottom: '20px' }}>
+              It will appear on the public feed once the Admin approves it.
+            </p>
+            <button 
+              className="action-btn" 
+              onClick={() => setShowSuccessModal(false)} 
+              style={{ width: '100%' }}
+            >
+              Got it
+            </button>
           </div>
         </div>
       )}

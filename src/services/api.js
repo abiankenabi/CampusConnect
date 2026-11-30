@@ -1,6 +1,5 @@
 import { getData, saveData, removeData } from './db';
 
-
 const ADMIN_EMAIL = "admin@ulab.edu.bd";
 const ADMIN_PASSWORD = "admin123";
 
@@ -54,11 +53,8 @@ export const getAllUsers = async () => {
   return getData('cc_users') || [];
 };
 
-
 // Borrowing
-
 export const getItems = async () => {
-  // Only return items that have been approved by the admin
   const items = getData('cc_items') || [];
   return items.filter(i => i.status === 'available'); 
 };
@@ -68,7 +64,7 @@ export const addItem = async (itemData) => {
   const newItem = { 
     ...itemData, 
     id: Date.now().toString(), 
-    status: 'pending', // Items start as pending!
+    status: 'pending',
     createdAt: new Date().toISOString()
   };
   
@@ -77,20 +73,28 @@ export const addItem = async (itemData) => {
   return newItem;
 };
 
+// UPDATED: Now deletes from Borrow, Q&A, and Market as well!
 export const deleteItem = async (itemId) => {
+  // Delete from Borrow Items
   const items = getData('cc_items') || [];
-  const updatedItems = items.filter(item => item.id !== itemId);
-  saveData('cc_items', updatedItems);
+  saveData('cc_items', items.filter(item => item.id !== itemId));
 
+  // Delete from Q&A Questions
+  const questions = getData('cc_questions') || [];
+  saveData('cc_questions', questions.filter(q => q.id !== itemId));
+
+  // Delete from Market Items
+  const market = getData('cc_market') || [];
+  saveData('cc_market', market.filter(m => m.id !== itemId));
+
+  // Delete any borrow requests associated with this item
   const requests = getData('cc_requests') || [];
-  const updatedRequests = requests.filter(req => req.itemId !== itemId);
-  saveData('cc_requests', updatedRequests);
+  saveData('cc_requests', requests.filter(req => req.itemId !== itemId));
 
-  return updatedItems;
+  return true;
 };
 
-//  BORROW REQUESTS
-
+// BORROW REQUESTS
 export const getRequests = async () => {
   return getData('cc_requests') || [];
 };
@@ -122,7 +126,6 @@ export const updateRequestStatus = async (requestId, newStatus) => {
 };
 
 // Q&A FUNCTIONS
-
 export const getMarketItems = async () => {
   const market = getData('cc_market') || [];
   return market.filter(m => m.status === 'available'); 
@@ -168,9 +171,7 @@ export const getMarketRequests = async () => {
   return getData('cc_market_requests') || [];
 };
 
-
 // ADMIN FUNCTIONS
-
 export const getAdminData = async () => {
   const items = getData('cc_items') || [];
   const market = getData('cc_market') || [];

@@ -204,3 +204,24 @@
   gap: 10px;
   margin-top: 20px;
 }
+
+.notification-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e50914;
+  color: white;
+  border-radius: 50px;
+  min-width: 20px;   
+  height: 20px;      
+  padding: 0 6px;    
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(229, 9, 20, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(229, 9, 20, 0); }
+}
